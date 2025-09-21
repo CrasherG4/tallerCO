@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <title>Películas</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #ece9e6, #ffffff);
+      margin: 0;
+      padding: 2rem;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 2rem;
+    }
+
+    .create-button {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .create-button a {
+      background-color: #28a745;
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 5px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: background-color 0.3s;
+    }
+
+    .create-button a:hover {
+      background-color: #218838;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    th, td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #f8f9fa;
+      color: #555;
+    }
+
+    td a {
+      margin-right: 1rem;
+      color: #007bff;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    td a:hover {
+      text-decoration: underline;
+    }
+
+    .logout-container {
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    .logout-container button {
+      background-color: #dc3545;
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .logout-container button:hover {
+      background-color: #c82333;
+    }
+  </style>
+</head>
+<body>
+<h1>Lista de Películas</h1>
+
+<div class="create-button" sec:authorize="hasRole('ADMIN')">
+  <a th:href="@{/peliculas/nueva}">Crear nueva película</a>
+</div>
+
+<table>
+  <thead>
+  <tr>
+    <th>Título</th>
+    <th>Año</th>
+    <th>Director</th>
+    <th>Género</th>
+    <th>Acciones</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr th:each="pelicula : ${peliculas}">
+    <td th:text="${pelicula.titulo}"></td>
+    <td th:text="${pelicula.anio}"></td>
+    <td th:text="${pelicula.director}"></td>
+    <td th:text="${pelicula.genero}"></td>
+    <td>
+      <a th:href="@{/resenas/pelicula/{id}(id=${pelicula.id})}">Ver reseñas</a>
+      <span sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/peliculas/editar/{id}(id=${pelicula.id})}">Editar</a>
+            <a th:href="@{/peliculas/eliminar/{id}(id=${pelicula.id})}">Eliminar</a>
+      </span>
+    </td>
+  </tr>
+  </tbody>
+</table>
+
+<div class="logout-container">
+  <form th:action="@{/logout}" method="post">
+    <button type="submit">Cerrar sesión</button>
+  </form>
+</div>
+</body>
+</html>

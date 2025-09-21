@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Reseñas de [[${pelicula.titulo}]]</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #ece9e6, #ffffff);
+            margin: 0;
+            padding: 2rem;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 2rem;
+        }
+
+        .add-review {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .add-review a {
+            background-color: #007bff;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .add-review a:hover {
+            background-color: #0056b3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #555;
+        }
+
+        .star {
+            color: gold;
+            font-size: 20px;
+        }
+
+        .star.gray {
+            color: lightgray;
+        }
+
+        td a {
+            color: #dc3545;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        td a:hover {
+            text-decoration: underline;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 2rem;
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<h1>Reseñas de <span th:text="${pelicula.titulo}"></span></h1>
+
+<div class="add-review" sec:authorize="isAuthenticated()">
+    <a th:href="@{/resenas/nueva/{id}(id=${pelicula.id})}">Agregar reseña</a>
+</div>
+
+<table>
+    <thead>
+    <tr>
+        <th>Usuario</th>
+        <th>Comentario</th>
+        <th>Calificación</th>
+        <th sec:authorize="hasRole('ADMIN')">Acciones</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="reseña : ${reseñas}">
+        <td th:text="${reseña.usuario.nombre}"></td>
+        <td th:text="${reseña.contenido}"></td>
+        <td>
+                    <span th:each="i : ${#numbers.sequence(1,5)}"
+                          th:classappend="${i <= reseña.calificacion} ? 'star' : 'star gray'">&#9733;</span>
+        </td>
+        <td sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/resenas/eliminar/{id}(id=${reseña.id})}">Eliminar</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<a class="back-link" th:href="@{/peliculas}">← Volver a películas</a>
+</body>
+</html>
